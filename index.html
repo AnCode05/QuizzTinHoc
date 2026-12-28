@@ -1,603 +1,107 @@
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Quiz Vật Lí 11 – Giữa Kì 1</title>
+<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quiz ôn tập Tin học 11</title>
+<meta name="claude:search" content="Trò chơi quiz ôn tập cuối học kì I môn Tin học 11 bằng tiếng Việt, gồm trắc nghiệm và đúng sai. Có chế độ luyện tập, thi thử tính giờ, ôn câu sai; giao diện Neo-Brutalism.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
-  body {
-    font-family: 'Segoe UI', Roboto, Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    margin: 0; padding: 20px; color: #333; min-height: 100vh;
-  }
-  .container {
-    max-width: 780px; margin: 0 auto;
-    background: #fff; border-radius: 16px;
-    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-    padding: 26px 32px 32px;
-  }
-  h1 { text-align: center; color: #4a3f8f; margin: 0 0 6px; font-size: 1.45em; }
-  .subtitle { text-align: center; color: #888; font-size: 0.85em; margin-bottom: 20px; }
-
-  /* Topbar */
-  .topbar {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 0.92em; color: #555; margin-bottom: 8px; font-weight: 600;
-  }
-  #qStatus { font-size: 0.82em; padding: 3px 10px; border-radius: 20px;
-             background: #eee; color: #777; font-weight: 500; }
-  #qStatus.done { background: #e7f8ec; color: #1e7e34; }
-  .progress-track {
-    background: #e8e8f0; height: 9px; border-radius: 5px;
-    overflow: hidden; margin-bottom: 22px;
-  }
-  .progress-fill {
-    height: 100%; width: 0%;
-    background: linear-gradient(90deg, #667eea, #764ba2);
-    transition: width 0.35s ease;
-  }
-  .answer-stats {
-    display: flex; justify-content: center; gap: 10px;
-    margin: -12px 0 18px; font-size: 0.88em; font-weight: 600;
-  }
-  .answer-stats span { padding: 5px 12px; border-radius: 20px; }
-  .answer-stats .right { background: #e7f8ec; color: #1e7e34; }
-  .answer-stats .wrong { background: #fdecee; color: #b02a37; }
-  .answer-feedback {
-    margin-top: 14px; padding: 10px 13px; border-radius: 6px;
-    font-weight: 600; line-height: 1.5;
-  }
-  .answer-feedback.correct { background: #e7f8ec; color: #1e7e34; }
-  .answer-feedback.incorrect { background: #fdecee; color: #b02a37; }
-
-  /* Card chung */
-  .card {
-    border: 1px solid #e6e6f0; border-radius: 14px;
-    padding: 22px; background: #fafbff;
-    animation: fadeIn 0.3s ease;
-  }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(8px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  .q-title {
-    font-weight: 600; color: #2d2259;
-    line-height: 1.65; margin-bottom: 16px; font-size: 1.02em;
-  }
-  .options { display: flex; flex-direction: column; gap: 9px; }
-  .option {
-    display: flex; align-items: flex-start;
-    padding: 12px 15px; border-radius: 9px;
-    border: 2px solid #e0e0e0; cursor: pointer;
-    background: #fff; transition: all 0.18s;
-    line-height: 1.5; font-size: 0.97em;
-  }
-  .option:hover { border-color: #9d8bd8; background: #f8f4ff; }
-  .option.selected { border-color: #667eea; background: #eef2ff; }
-  .option .letter {
-    font-weight: 700; color: #764ba2; margin-right: 9px; flex-shrink: 0;
-  }
-  /* Review colors */
-  .option.correct { border-color: #28a745; background: #e7f8ec; font-weight: 600; }
-  .option.wrong   { border-color: #dc3545; background: #fdecee; }
-  .option.locked  { cursor: default; }
-  .option.locked:hover { background: #fff; border-color: #e0e0e0; }
-  .option.correct.locked:hover { background: #e7f8ec; border-color: #28a745; }
-  .option.wrong.locked:hover   { background: #fdecee; border-color: #dc3545; }
-
-  /* Buttons */
-  .nav-row {
-    display: flex; gap: 12px; justify-content: space-between;
-    margin-top: 24px;
-  }
-  button {
-    padding: 12px 26px; border: none; border-radius: 10px;
-    font-size: 0.97em; font-weight: 600; cursor: pointer;
-    transition: all 0.2s;
-  }
-  .btn-primary {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff; box-shadow: 0 4px 14px rgba(102,126,234,0.4);
-  }
-  .btn-primary:hover:not(:disabled) { transform: translateY(-2px); }
-  .btn-primary:disabled {
-    background: #d5d5e0; color: #fff;
-    box-shadow: none; cursor: not-allowed;
-  }
-  .btn-ghost {
-    background: #fff; color: #764ba2; border: 2px solid #d9d0f0;
-  }
-  .btn-ghost:hover:not(:disabled) { background: #f8f4ff; }
-  .btn-ghost:disabled { color: #bbb; border-color: #eee; cursor: not-allowed; }
-
-  /* Result màn hình */
-  .result { display: none; }
-  .result.show { display: block; }
-  .score-box {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff; border-radius: 14px; text-align: center;
-    padding: 28px 20px; margin-bottom: 20px;
-  }
-  .score-box h2 { margin: 0 0 8px; font-size: 1.2em; }
-  .score-box .score { font-size: 2.6em; font-weight: 700; line-height: 1.1; }
-  .score-box .msg { margin-top: 10px; font-size: 0.95em; opacity: 0.95; }
-  .stats {
-    display: flex; gap: 10px; justify-content: center;
-    margin-top: 14px; flex-wrap: wrap; font-size: 0.9em;
-  }
-  .stats span {
-    background: rgba(255,255,255,0.22);
-    padding: 5px 14px; border-radius: 20px;
-  }
-  .result-actions {
-    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
-  }
-
-  /* Review badge */
-  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px;
-           font-size: 0.8em; font-weight: 600; margin-left: 6px; }
-  .badge.ok { background: #e7f8ec; color: #1e7e34; }
-  .badge.no { background: #fdecee; color: #b02a37; }
-
-  /* Explanation */
-  .exp-note {
-    margin-top: 14px; padding: 10px 13px;
-    background: #fff8e1; border-left: 4px solid #ffc107;
-    border-radius: 6px; font-size: 0.92em; color: #6b5700;
-    line-height: 1.55;
-  }
-
-  @media (max-width: 520px) {
-    .container { padding: 18px 16px 24px; }
-    .nav-row button { padding: 11px 16px; font-size: 0.9em; }
-    .result-actions button { flex: 1; }
-  }
-</style>
-</head>
-<body>
-<div class="container">
-  <h1>🎯 Quiz Vật Lí 11 – Giữa Kì 1</h1>
-  <p class="subtitle">Dao động điều hòa • Con lắc lò xo • Con lắc đơn • Năng lượng • Bài tập</p>
-
-  <!-- ===== CHẾ ĐỘ LÀM BÀI ===== -->
-  <div id="quizArea">
-    <div class="topbar">
-      <span id="qCounter">Câu 1 / 50</span>
-      <span id="qStatus">Chưa trả lời</span>
-    </div>
-    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="answer-stats" id="answerStats" aria-live="polite"></div>
-    <div class="card" id="quizCard"></div>
-    <div class="nav-row">
-      <button class="btn-ghost" id="btnPrev">← Câu trước</button>
-      <button class="btn-primary" id="btnNext" disabled>Tiếp theo →</button>
-    </div>
-  </div>
-
-  <!-- ===== MÀN HÌNH KẾT QUẢ ===== -->
-  <div class="result" id="resultArea">
-    <div class="score-box">
-      <h2>Kết quả của bạn</h2>
-      <div class="score" id="scoreText">0 / 50</div>
-      <div class="msg" id="msgText"></div>
-      <div class="stats" id="statsText"></div>
-    </div>
-    <div class="result-actions">
-      <button class="btn-primary" id="btnReview">🔍 Xem lại từng câu</button>
-      <button class="btn-ghost" id="btnReset">🔄 Làm lại từ đầu</button>
-    </div>
-  </div>
-
-  <!-- ===== CHẾ ĐỘ XEM LẠI (từng câu) ===== -->
-  <div id="reviewArea" style="display:none;">
-    <div class="topbar">
-      <span id="rCounter">Xem lại câu 1 / 50</span>
-      <span id="rBadge"></span>
-    </div>
-    <div class="card" id="reviewCard"></div>
-    <div class="nav-row">
-      <button class="btn-ghost" id="rBtnPrev">← Câu trước</button>
-      <button class="btn-primary" id="rBtnNext">Câu tiếp →</button>
-    </div>
-    <div class="nav-row" style="margin-top:12px;">
-      <button class="btn-ghost" id="btnBackToResult" style="width:100%;">↩ Về trang kết quả</button>
-    </div>
-  </div>
-</div>
-
+:root{--bg:#FEFCE8;--card:#fff;--ink:#000;--y:#FACC15;--p:#F472B6;--g:#34D399;--b:#93C5FD;--r:#FB7185;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d1b16;--card:#2c2922;--ink:#fefce8}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d1b16;--card:#2c2922;--ink:#fefce8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.55 'Be Vietnam Pro',system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:clamp(2.2rem,9vw,4rem);font-weight:900;line-height:1.1;margin:20px 0 8px}
+h2{font-size:1.35rem;font-weight:900;margin:18px 0 10px}
+.box{background:var(--card);border:3px solid #000;border-radius:14px;box-shadow:6px 6px 0 #000;padding:18px;margin-bottom:18px}
+button{font:700 1rem 'Be Vietnam Pro',system-ui,sans-serif;color:#000;background:#fff;border:3px solid #000;border-radius:12px;box-shadow:4px 4px 0 #000;padding:10px 16px;cursor:pointer;transition:transform .07s,box-shadow .07s}
+button:active:not(:disabled),button.on{transform:translate(4px,4px);box-shadow:0 0 0 #000}
+button:disabled{cursor:default}button:focus-visible{outline:4px solid #2563eb;outline-offset:2px}
+.y{background:var(--y)}.p{background:var(--p)}.g{background:var(--g)}.b{background:var(--b)}.r{background:var(--r)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.sp{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.mc{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.mc{grid-template-columns:1fr}}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;min-height:76px}
+.opt i{flex:none;width:36px;height:36px;border:3px solid #000;border-radius:8px;background:#fff;display:grid;place-items:center;font-style:normal;font-weight:900}
+.opt.dim,.gone{opacity:.35}.opt.ok,.ok{background:var(--g)!important;opacity:1}.opt.no,.no{background:var(--r)!important;opacity:1}
+.opt.on{outline:5px solid var(--ink)}
+.q{font-size:1.25rem;font-weight:700}
+.bar{height:20px;border:3px solid #000;border-radius:99px;background:#fff;overflow:hidden;flex:1;min-width:120px}
+.bar b{display:block;height:100%;background:var(--g);border-right:3px solid #000;transition:width .3s}
+.chip{border:3px solid #000;border-radius:99px;padding:3px 12px;font-weight:900;color:#000;background:var(--y)}
+.tfq{background:var(--y);color:#000}
+.st{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border:3px solid #000;border-radius:12px;padding:12px;margin-bottom:12px;background:var(--card)}
+.st.ok,.st.no{color:#000}
+.sw{display:flex;gap:8px}.sw button{min-width:64px;border-radius:99px}.sw .t.on{background:var(--g)}.sw .f.on{background:var(--r)}
+@media(max-width:560px){.st{grid-template-columns:1fr}.sw button{flex:1}}
+.fb{color:#000;font-weight:700}
+.big{font-size:4rem;font-weight:900;line-height:1}
+.cf{position:fixed;top:-20px;width:12px;height:16px;border:2px solid #000;animation:fall 2.4s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.cf{display:none}}
+</style></head><body><main id="app"></main>
 <script>
-/* ============ DỮ LIỆU 50 CÂU ============ */
-const QUESTIONS = [
-  { q: "Trong dao động điều hòa, đại lượng nào sau đây không biến thiên theo thời gian?",
-    opts: ["Li độ","Vận tốc","Gia tốc","Biên độ"], ans: 3,
-    exp: "Biên độ A là hằng số; li độ, vận tốc, gia tốc đều biến thiên tuần hoàn." },
-  { q: "Một vật dao động điều hòa với phương trình x = 6cos(ωt) cm. Biên độ dao động của vật là",
-    opts: ["2 cm","6 cm","3 cm","12 cm"], ans: 1,
-    exp: "So với x = Acos(ωt + φ) ⇒ A = 6 cm." },
-  { q: "Chu kì dao động điều hòa là khoảng thời gian để vật",
-    opts: ["lặp lại vị trí 2 lần liên tiếp","thực hiện một dao động toàn phần","lặp lại vectơ vận tốc 2 lần liên tiếp","lặp lại vị trí và vectơ gia tốc 2 lần liên tiếp"], ans: 1,
-    exp: "Chu kì T là thời gian vật thực hiện một dao động toàn phần." },
-  { q: "Một vật dao động điều hòa theo phương trình x = Acos(10t) (t tính bằng s). Tại thời điểm t = 2 s, pha của dao động là",
-    opts: ["10 rad","40 rad","20 rad","5 rad"], ans: 2,
-    exp: "Pha = ωt + φ = 10·2 = 20 rad." },
-  { q: "Đại lượng nào dưới đây đặc trưng cho độ lệch về thời gian giữa hai dao động điều hòa cùng chu kì?",
-    opts: ["Li độ","Pha","Pha ban đầu","Độ lệch pha"], ans: 3,
-    exp: "Độ lệch pha Δφ đặc trưng cho độ lệch thời gian giữa hai dao động cùng tần số." },
-  { q: "Tại một nơi xác định, chu kì dao động điều hòa của con lắc đơn tỉ lệ thuận với",
-    opts: ["chiều dài con lắc","căn bậc hai chiều dài con lắc","căn bậc hai gia tốc trọng trường","gia tốc trọng trường"], ans: 1,
-    exp: "T = 2π√(l/g) ⇒ T tỉ lệ thuận với √l." },
-  { q: "Một con lắc lò xo gồm lò xo có độ cứng k và vật nhỏ khối lượng m. Công thức tính tần số góc của con lắc là",
-    opts: ["ω = 2π√(k/m)","ω = √(k/m)","ω = √(m/k)","ω = (1/2π)√(m/k)"], ans: 1,
-    exp: "ω = √(k/m)." },
-  { q: "Một vật dao động điều hòa có quỹ đạo là một đoạn thẳng dài 10 cm. Biên độ dao động của vật là",
-    opts: ["10 cm","5 cm","20 cm","2,5 cm"], ans: 1,
-    exp: "Chiều dài quỹ đạo L = 2A ⇒ A = 5 cm." },
-  { q: "Một vật dao động điều hòa với tần số f. Đơn vị nào sau đây không phải là đơn vị của tần số?",
-    opts: ["Hz","rad/s","kHz","MHz"], ans: 1,
-    exp: "rad/s là đơn vị của tần số góc ω." },
-  { q: "Trong dao động điều hòa, vận tốc của vật đạt giá trị cực đại khi vật đi qua",
-    opts: ["vị trí biên dương","vị trí biên âm","vị trí cân bằng","vị trí có li độ x = A/2"], ans: 2,
-    exp: "Tại VTCB: v_max = ωA." },
-  { q: "Một vật dao động điều hòa với phương trình x = 4cos(2πt + π/3) cm. Tần số dao động của vật là",
-    opts: ["2π Hz","1 Hz","4 Hz","0,5 Hz"], ans: 1,
-    exp: "ω = 2π ⇒ f = 1 Hz." },
-  { q: "Gia tốc của vật dao động điều hòa luôn",
-    opts: ["cùng pha với li độ","ngược pha với vận tốc","hướng về vị trí cân bằng","hướng ra xa vị trí cân bằng"], ans: 2,
-    exp: "a = −ω²x ⇒ luôn hướng về VTCB." },
-  { q: "Một con lắc đơn có chiều dài l, dao động điều hòa tại nơi có gia tốc trọng trường g. Chu kì dao động của con lắc là",
-    opts: ["T = 2π√(l/g)","T = 2π√(g/l)","T = (1/2π)√(l/g)","T = √(l/g)"], ans: 0,
-    exp: "T = 2π√(l/g)." },
-  { q: "Một vật khối lượng 100 g dao động điều hòa với chu kì T = 1 s và biên độ A = 10 cm. Lực kéo về cực đại tác dụng lên vật là (lấy π² ≈ 10)",
-    opts: ["0,4 N","0,04 N","4 N","0,2 N"], ans: 0,
-    exp: "ω = 2π rad/s; F_max = mω²A = 0,1·(2π)²·0,1 ≈ 0,4 N." },
-  { q: "Một con lắc lò xo có độ cứng k = 4 N/m và vật nặng khối lượng m = 500 g. Chu kì dao động của con lắc là",
-    opts: ["T = π s","T = π/2 s","T = π/4 s","T = 2π s"], ans: 1,
-    exp: "T = 2π√(m/k) = 2π√(0,5/4) ≈ π/2 s." },
-  { q: "Khi một vật dao động điều hòa, đại lượng nào sau đây không đổi theo thời gian?",
-    opts: ["Vận tốc","Gia tốc","Biên độ","Li độ"], ans: 2,
-    exp: "Biên độ A không đổi." },
-  { q: "Một vật dao động điều hòa với biên độ A và tần số góc ω. Vận tốc cực đại của vật là",
-    opts: ["v_max = ωA²","v_max = ωA","v_max = ω/A","v_max = ω²A"], ans: 1,
-    exp: "v_max = ωA." },
-  { q: "Một vật dao động điều hòa có phương trình x = 5cos(4πt) cm. Trong 1 giây, vật thực hiện được bao nhiêu dao động toàn phần?",
-    opts: ["4","2","1","0,5"], ans: 1,
-    exp: "f = ω/2π = 2 Hz ⇒ 2 dao động toàn phần trong 1 s." },
-  { q: "Một vật dao động điều hòa, khi đi từ vị trí cân bằng ra vị trí biên thì",
-    opts: ["vận tốc tăng dần","gia tốc giảm dần","thế năng tăng dần","động năng tăng dần"], ans: 2,
-    exp: "|x| tăng ⇒ W_t = ½kx² tăng dần." },
-  { q: "Một con lắc đơn có chiều dài l. Khi chiều dài của con lắc tăng lên 4 lần thì chu kì dao động của nó",
-    opts: ["tăng lên 4 lần","tăng lên 2 lần","giảm đi 2 lần","giảm đi 4 lần"], ans: 1,
-    exp: "T ∝ √l ⇒ l tăng 4 lần thì T tăng 2 lần." },
-  { q: "Hiện tượng cộng hưởng xảy ra khi",
-    opts: ["tần số của ngoại lực cưỡng bức lớn hơn tần số dao động riêng","tần số của ngoại lực cưỡng bức nhỏ hơn tần số dao động riêng","tần số của ngoại lực cưỡng bức bằng tần số dao động riêng","biên độ của ngoại lực cưỡng bức bằng biên độ dao động riêng"], ans: 2,
-    exp: "Cộng hưởng khi f_ngoại lực = f_riêng." },
-  { q: "Dao động tắt dần là dao động có",
-    opts: ["tần số giảm dần theo thời gian","biên độ giảm dần theo thời gian","vận tốc giảm dần theo thời gian","chu kì giảm dần theo thời gian"], ans: 1,
-    exp: "Biên độ giảm dần do lực cản/ma sát." },
-  { q: "Một vật dao động điều hòa với phương trình x = 3cos(5t − π/6) cm. Li độ của vật tại thời điểm t = 0 là",
-    opts: ["3 cm","-3 cm","1,5√3 cm","-1,5 cm"], ans: 2,
-    exp: "x(0) = 3cos(−π/6) = 3·(√3/2) = 1,5√3 cm." },
-  { q: "Trong dao động điều hòa, công thức liên hệ giữa li độ x, vận tốc v và tần số góc ω là",
-    opts: ["A² = x² − v²/ω²","A² = x² + v²/ω²","A² = x²/ω² + v²","A² = ω²x² + v²"], ans: 1,
-    exp: "Hệ thức độc lập: A² = x² + v²/ω²." },
-  { q: "Một con lắc lò xo có khối lượng vật nặng m = 200 g, dao động điều hòa với chu kì T = 0,2 s. Độ cứng của lò xo là (lấy π² ≈ 10)",
-    opts: ["20 N/m","200 N/m","100 N/m","50 N/m"], ans: 1,
-    exp: "k = 4π²m/T² = 4·10·0,2/0,04 = 200 N/m." },
-  { q: "Một vật dao động điều hòa với biên độ A và chu kì T. Quãng đường vật đi được trong một chu kì là",
-    opts: ["A","2A","3A","4A"], ans: 3,
-    exp: "Trong 1 chu kì vật đi được 4A." },
-  { q: "Một con lắc lò xo gồm vật nặng có khối lượng m và lò xo có độ cứng k. Nếu tăng khối lượng m lên 4 lần và giảm độ cứng k đi 4 lần thì tần số dao động của con lắc sẽ",
-    opts: ["tăng 4 lần","giảm 2 lần","giảm 4 lần","không đổi"], ans: 2,
-    exp: "f = (1/2π)√(k/m); k/m giảm 16 lần ⇒ f giảm 4 lần." },
-  { q: "Một vật dao động điều hòa với phương trình x = 10cos(2πt + π/2) cm. Thời điểm đầu tiên vật đi qua vị trí cân bằng theo chiều âm là",
-    opts: ["t = 0","t = 0,5 s","t = 1 s","t = 0,25 s"], ans: 1,
-    exp: "Vật qua VTCB theo chiều âm lần đầu tại t = 0,5 s." },
-  { q: "Một con lắc đơn có chiều dài 1 m, dao động điều hòa tại nơi có g = 10 m/s². Lấy π² ≈ 10. Chu kì dao động của con lắc là",
-    opts: ["1 s","2 s","√10 s","2π s"], ans: 1,
-    exp: "T = 2π√(l/g) = 2π/π = 2 s." },
-  { q: "Một vật dao động điều hòa với tần số 2 Hz. Tần số góc của dao động là",
-    opts: ["2 rad/s","4π rad/s","π rad/s","2π rad/s"], ans: 1,
-    exp: "ω = 2πf = 4π rad/s." },
-  { q: "Một con lắc lò xo dao động điều hòa. Biết trong 10 giây vật thực hiện được 20 dao động toàn phần. Tần số dao động của vật là",
-    opts: ["0,5 Hz","2 Hz","20 Hz","10 Hz"], ans: 1,
-    exp: "f = N/t = 20/10 = 2 Hz." },
-  { q: "Một vật dao động điều hòa với biên độ A = 4 cm. Khi vật có li độ x = 2 cm thì tỉ số giữa động năng và thế năng của vật là",
-    opts: ["1","3","2","1/3"], ans: 1,
-    exp: "W_đ/W_t = (A² − x²)/x² = (16 − 4)/4 = 3." },
-  { q: "Pha ban đầu của dao động điều hòa x = 5cos(2πt − π/3) cm là",
-    opts: ["π/3","−π/3","2π","−π/6"], ans: 1,
-    exp: "So với x = Acos(ωt + φ) ⇒ φ = −π/3." },
-  { q: "Một vật dao động điều hòa đi từ vị trí cân bằng ra biên dương. Trong quá trình đó, đại lượng nào sau đây tăng?",
-    opts: ["Động năng","Thế năng","Tốc độ","Vận tốc"], ans: 1,
-    exp: "|x| tăng ⇒ thế năng tăng." },
-  { q: "Một vật dao động điều hòa với chu kì T. Khoảng thời gian ngắn nhất để vật đi từ vị trí cân bằng đến vị trí biên là",
-    opts: ["T","T/2","T/4","T/8"], ans: 2,
-    exp: "VTCB → biên mất T/4." },
-  { q: "Một vật dao động điều hòa với phương trình x = 8cos(πt) cm. Quãng đường vật đi được trong 2 s đầu tiên là",
-    opts: ["8 cm","16 cm","24 cm","32 cm"], ans: 3,
-    exp: "T = 2 s ⇒ 2 s = 1T ⇒ s = 4A = 32 cm." },
-  { q: "Một vật dao động điều hòa với biên độ 5 cm, tần số 2 Hz. Tốc độ cực đại của vật là",
-    opts: ["5π cm/s","10π cm/s","20π cm/s","40π cm/s"], ans: 2,
-    exp: "v_max = 2πf·A = 2π·2·5 = 20π cm/s." },
-  { q: "Gia tốc cực đại của vật dao động điều hòa có biên độ A, tần số góc ω là",
-    opts: ["a_max = ωA","a_max = ω²A²","a_max = ω²A","a_max = ω/A"], ans: 2,
-    exp: "a_max = ω²A." },
-  { q: "Một vật dao động điều hòa có vận tốc cực đại 10π cm/s và gia tốc cực đại 100π² cm/s². Biên độ dao động của vật là",
-    opts: ["1 cm","2 cm","5 cm","10 cm"], ans: 0,
-    exp: "A = v_max²/a_max = (10π)²/(100π²) = 1 cm." },
-  { q: "Một con lắc lò xo gồm lò xo có độ cứng 100 N/m và vật nặng khối lượng 100 g. Tần số góc dao động của con lắc là",
-    opts: ["10 rad/s","100 rad/s","10√10 rad/s","√10 rad/s"], ans: 2,
-    exp: "ω = √(k/m) = √(100/0,1) = 10√10 rad/s." },
-  { q: "Một con lắc lò xo có m = 100 g, k = 40 N/m. Chu kì dao động của con lắc là",
-    opts: ["0,2π s","0,1π s","0,4π s","0,05π s"], ans: 1,
-    exp: "T = 2π√(m/k) = 2π·0,05 = 0,1π s." },
-  { q: "Một con lắc đơn có chiều dài 0,64 m dao động tại nơi có g = π² m/s². Chu kì dao động của con lắc là",
-    opts: ["0,8 s","1,2 s","1,6 s","2,0 s"], ans: 2,
-    exp: "T = 2π√(l/g) = 2·0,8 = 1,6 s." },
-  { q: "Tần số dao động của con lắc đơn có chiều dài l tại nơi có gia tốc trọng trường g là",
-    opts: ["f = 2π√(l/g)","f = (1/2π)√(g/l)","f = (1/2π)√(l/g)","f = √(g/l)"], ans: 1,
-    exp: "f = 1/T = (1/2π)√(g/l)." },
-  { q: "Một con lắc lò xo có độ cứng k = 100 N/m, biên độ A = 2 cm. Cơ năng của con lắc là",
-    opts: ["0,01 J","0,02 J","0,04 J","0,2 J"], ans: 1,
-    exp: "W = ½kA² = ½·100·(0,02)² = 0,02 J." },
-  { q: "Một vật dao động điều hòa với biên độ A = 10 cm. Khi vật có li độ x = 6 cm thì tỉ số giữa động năng và thế năng là",
-    opts: ["9/16","4/3","16/9","3/4"], ans: 2,
-    exp: "W_đ/W_t = (100 − 36)/36 = 16/9." },
-  { q: "Một vật dao động điều hòa với phương trình x = 4cos(2πt + π/6) cm. Vận tốc của vật tại thời điểm t = 0 là",
-    opts: ["4π cm/s","2π cm/s","−4π cm/s","−2π cm/s"], ans: 2,
-    exp: "v = −ωA sin(ωt+φ) = −2π·4·sin(π/6) = −4π cm/s." },
-  { q: "Trong dao động điều hòa, khi vật đi qua vị trí cân bằng thì",
-    opts: ["gia tốc cực đại","động năng cực đại","thế năng cực đại","li độ cực đại"], ans: 1,
-    exp: "Tại VTCB: W_t = 0, động năng cực đại." },
-  { q: "Trong phương trình dao động điều hòa x = Acos(ωt + φ), đại lượng ωt + φ được gọi là",
-    opts: ["biên độ dao động","tần số góc","pha ban đầu","pha dao động tại thời điểm t"], ans: 3,
-    exp: "(ωt + φ) là pha dao động tại thời điểm t." },
-  { q: "Một vật dao động điều hòa với chu kì 0,5 s. Tần số góc của dao động là",
-    opts: ["2π rad/s","π rad/s","4π rad/s","0,5π rad/s"], ans: 2,
-    exp: "ω = 2π/T = 4π rad/s." },
-  { q: "Một vật dao động điều hòa với phương trình x = 5cos(2πt + π) cm. Quãng đường vật đi được sau 1,5 s là",
-    opts: ["15 cm","20 cm","30 cm","40 cm"], ans: 2,
-    exp: "T = 1 s ⇒ 1,5 s = 1,5T ⇒ s = 6A = 30 cm." }
-];
-
-const LETTERS = ['A','B','C','D'];
-const TOTAL   = QUESTIONS.length;
-
-/* ============ TRẠNG THÁI ============ */
-let cur = 0;                            // chỉ số câu đang làm
-const answers = new Array(TOTAL).fill(null);
-
-let reviewCur = 0;                      // chỉ số câu đang xem lại
-let submitted = false;
-
-/* ============ PHẦN TỬ DOM ============ */
-const quizArea   = document.getElementById('quizArea');
-const resultArea = document.getElementById('resultArea');
-const reviewArea = document.getElementById('reviewArea');
-
-/* ================================================= */
-/* ============ CHẾ ĐỘ LÀM BÀI ===================== */
-/* ================================================= */
-const quizCard    = document.getElementById('quizCard');
-const qCounter    = document.getElementById('qCounter');
-const qStatus     = document.getElementById('qStatus');
-const progressFill= document.getElementById('progressFill');
-const btnPrev     = document.getElementById('btnPrev');
-const btnNext     = document.getElementById('btnNext');
-
-function renderQuiz() {
-  const item = QUESTIONS[cur];
-  quizCard.style.animation = 'none';
-  void quizCard.offsetWidth;
-  quizCard.style.animation = '';
-
-  let html = `<div class="q-title">Câu ${cur + 1}. ${item.q}</div><div class="options">`;
-  item.opts.forEach((opt, i) => {
-    const selected = answers[cur] === i;
-    let feedbackClass = '';
-    if (answers[cur] !== null && i === item.ans) feedbackClass = ' correct';
-    else if (selected) feedbackClass = ' wrong';
-    const sel = selected ? ' selected' : '';
-    html += `<div class="option${sel}${feedbackClass}" data-i="${i}">
-               <span class="letter">${LETTERS[i]}.</span>
-               <span>${opt}</span>
-             </div>`;
-  });
-  html += `</div>`;
-  if (answers[cur] !== null) {
-    if (answers[cur] === item.ans) {
-      html += `<div class="answer-feedback correct">✅ Chính xác!</div>`;
-    } else {
-      html += `<div class="answer-feedback incorrect">❌ Chưa chính xác. Đáp án đúng: ${LETTERS[item.ans]}. ${item.opts[item.ans]}</div>`;
-    }
-  }
-  quizCard.innerHTML = html;
-
-  quizCard.querySelectorAll('.option').forEach(el => {
-    el.addEventListener('click', () => {
-      answers[cur] = parseInt(el.dataset.i);
-      renderQuiz();
-    });
-  });
-
-  qCounter.textContent = `Câu ${cur + 1} / ${TOTAL}`;
-  updateQuizStatus();
-  updateProgress();
-  updateQuizNav();
-}
-
-function updateQuizStatus() {
-  if (answers[cur] === null) {
-    qStatus.textContent = 'Chưa trả lời';
-    qStatus.classList.remove('done');
-  } else {
-    qStatus.textContent = '✔ Đã chọn ' + LETTERS[answers[cur]];
-    qStatus.classList.add('done');
-  }
-}
-
-function updateProgress() {
-  const done = answers.filter(a => a !== null).length;
-  const correct = answers.reduce((count, answer, index) =>
-    count + (answer === QUESTIONS[index].ans ? 1 : 0), 0);
-  const wrong = done - correct;
-  progressFill.style.width = (done / TOTAL) * 100 + '%';
-  document.getElementById('answerStats').innerHTML =
-    `<span class="right">✅ Đúng: ${correct}</span><span class="wrong">❌ Sai: ${wrong}</span>`;
-}
-
-function updateQuizNav() {
-  btnPrev.disabled = cur === 0;
-  const last = cur === TOTAL - 1;
-  btnNext.textContent = last ? '✅ Nộp bài' : 'Tiếp theo →';
-  btnNext.disabled = answers[cur] === null;
-}
-
-btnNext.addEventListener('click', () => {
-  if (answers[cur] === null) return;
-  if (cur === TOTAL - 1) submitQuiz();
-  else { cur++; renderQuiz(); }
-});
-
-btnPrev.addEventListener('click', () => {
-  if (cur > 0) { cur--; renderQuiz(); }
-});
-
-/* ================================================= */
-/* ============ NỘP BÀI & KẾT QUẢ ================== */
-/* ================================================= */
-function submitQuiz() {
-  submitted = true;
-  let correct = 0, wrong = 0;
-  QUESTIONS.forEach((item, idx) => {
-    if (answers[idx] === item.ans) correct++;
-    else wrong++;
-  });
-
-  const pct = Math.round(correct / TOTAL * 100);
-  document.getElementById('scoreText').textContent = `${correct} / ${TOTAL} (${pct}%)`;
-  document.getElementById('statsText').innerHTML =
-    `<span>✅ Đúng: ${correct}</span><span>❌ Sai: ${wrong}</span>`;
-
-  let msg;
-  if (pct >= 90)      msg = '🌟 Xuất sắc! Bạn đã sẵn sàng cho kì thi!';
-  else if (pct >= 75) msg = '👏 Khá tốt! Ôn thêm vài câu nữa là ổn.';
-  else if (pct >= 50) msg = '💪 Cần cố gắng thêm — xem lại các câu sai nhé.';
-  else                msg = '📖 Ôn lại lý thuyết và công thức rồi làm lại nhé!';
-  document.getElementById('msgText').textContent = msg;
-
-  quizArea.style.display   = 'none';
-  reviewArea.style.display = 'none';
-  resultArea.classList.add('show');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-/* ================================================= */
-/* ============ XEM LẠI TỪNG CÂU =================== */
-/* ================================================= */
-const reviewCard  = document.getElementById('reviewCard');
-const rCounter    = document.getElementById('rCounter');
-const rBadge      = document.getElementById('rBadge');
-const rBtnPrev    = document.getElementById('rBtnPrev');
-const rBtnNext    = document.getElementById('rBtnNext');
-
-function renderReview() {
-  const item = QUESTIONS[reviewCur];
-  const chosen = answers[reviewCur];
-  const isOk = chosen === item.ans;
-
-  reviewCard.style.animation = 'none';
-  void reviewCard.offsetWidth;
-  reviewCard.style.animation = '';
-
-  let html = `<div class="q-title">Câu ${reviewCur + 1}. ${item.q}
-              ${isOk ? '<span class="badge ok">Đúng</span>'
-                     : '<span class="badge no">Sai</span>'}</div>
-              <div class="options">`;
-
-  item.opts.forEach((opt, i) => {
-    let cls = 'option locked';
-    if (i === item.ans) cls += ' correct';
-    else if (i === chosen) cls += ' wrong';
-
-    let extra = '';
-    if (i === item.ans)      extra = ' <span class="badge ok">Đáp án đúng</span>';
-    if (i === chosen && !isOk) extra = ' <span class="badge no">Bạn đã chọn</span>';
-
-    html += `<div class="${cls}">
-               <span class="letter">${LETTERS[i]}.</span>
-               <span>${opt}${extra}</span>
-             </div>`;
-  });
-  html += `</div>`;
-
-  if (chosen === null) {
-    html += `<div class="exp-note"><b>Bạn chưa trả lời câu này.</b></div>`;
-  }
-
-  html += `<div class="exp-note"><b>Giải thích:</b> ${item.exp}</div>`;
-  reviewCard.innerHTML = html;
-
-  rCounter.textContent = `Xem lại câu ${reviewCur + 1} / ${TOTAL}`;
-  rBadge.innerHTML = isOk
-    ? '<span class="badge ok">Đúng</span>'
-    : '<span class="badge no">Sai</span>';
-
-  rBtnPrev.disabled = reviewCur === 0;
-  const last = reviewCur === TOTAL - 1;
-  rBtnNext.textContent = last ? '↩ Về kết quả' : 'Câu tiếp →';
-}
-
-rBtnPrev.addEventListener('click', () => {
-  if (reviewCur > 0) { reviewCur--; renderReview(); }
-});
-rBtnNext.addEventListener('click', () => {
-  if (reviewCur === TOTAL - 1) {
-    reviewArea.style.display = 'none';
-    resultArea.classList.add('show');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  } else {
-    reviewCur++;
-    renderReview();
-  }
-});
-
-/* ================================================= */
-/* ============ CHUYỂN CHẾ ĐỘ ====================== */
-/* ================================================= */
-document.getElementById('btnReview').addEventListener('click', () => {
-  reviewCur = 0;
-  resultArea.classList.remove('show');
-  reviewArea.style.display = 'block';
-  renderReview();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-document.getElementById('btnBackToResult').addEventListener('click', () => {
-  reviewArea.style.display = 'none';
-  resultArea.classList.add('show');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-document.getElementById('btnReset').addEventListener('click', () => {
-  answers.fill(null);
-  cur = 0;
-  reviewCur = 0;
-  submitted = false;
-
-  resultArea.classList.remove('show');
-  reviewArea.style.display = 'none';
-  quizArea.style.display   = 'block';
-
-  renderQuiz();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-});
-
-/* ================================================= */
-/* ============ KHỞI ĐỘNG ========================== */
-/* ================================================= */
-renderQuiz();
-</script>
-</body>
-</html>
+const D=[{"id": "1-0-0", "d": 1, "tf": 0, "q": "Đặc điểm nào tiêu biểu cho hệ điều hành thiết bị di động?", "o": ["Chủ yếu điều khiển bằng dòng lệnh", "Giao diện cảm ứng chạm, vuốt", "Không hỗ trợ kết nối không dây", "Không có kho ứng dụng"], "a": 1}, {"id": "1-0-1", "d": 1, "tf": 0, "q": "Phần mềm nào là phần mềm nguồn mở?", "o": ["GIMP", "Adobe Photoshop", "Microsoft Word", "Microsoft Windows"], "a": 0}, {"id": "1-0-2", "d": 1, "tf": 0, "q": "Bộ nhớ nào mất dữ liệu khi tắt máy?", "o": ["SSD", "ROM", "RAM", "HDD"], "a": 2}, {"id": "1-0-3", "d": 1, "tf": 0, "q": "Cổng nào truyền được cả hình ảnh và âm thanh chất lượng cao?", "o": ["VGA", "Cổng mạng LAN", "Cổng nguồn", "HDMI"], "a": 3}, {"id": "1-0-4", "d": 1, "tf": 0, "q": "Người được chia sẻ tệp ở quyền Viewer có thể:", "o": ["Sửa nội dung", "Xem và tải xuống", "Xoá tệp gốc", "Đổi quyền của người khác"], "a": 1}, {"id": "1-0-5", "d": 1, "tf": 0, "q": "Muốn thư đến được tự động gắn nhãn trong Gmail, ta dùng:", "o": ["Gắn dấu sao", "Bộ lọc (Filters)", "Thư nháp", "Chữ kí"], "a": 1}, {"id": "1-0-6", "d": 1, "tf": 0, "q": "Người lạ tự xưng công an yêu cầu em đọc mã OTP. Em nên:", "o": ["Gửi ảnh thẻ ngân hàng", "Đọc ngay để được hỗ trợ", "Chuyển một ít tiền để thử", "Không cung cấp và kiểm chứng qua kênh chính thống"], "a": 3}, {"id": "1-0-7", "d": 1, "tf": 0, "q": "Hoạt động nào là khai thác thông tin phục vụ quản lí?", "o": ["Lắp đặt bàn ghế", "Vệ sinh máy tính", "Mua thêm giấy in", "Lọc danh sách học sinh giỏi để khen thưởng"], "a": 3}, {"id": "1-0-8", "d": 1, "tf": 0, "q": "Cơ sở dữ liệu là:", "o": ["Một phần mềm soạn thảo", "Tập hợp dữ liệu liên quan, được tổ chức lưu trữ trên máy tính", "Một thiết bị lưu trữ", "Một tập hợp tệp ảnh ngẫu nhiên"], "a": 1}, {"id": "1-0-9", "d": 1, "tf": 0, "q": "Quy định điểm thi từ 0 đến 10 thể hiện tính:", "o": ["Toàn vẹn", "Không dư thừa", "Độc lập", "Cấu trúc"], "a": 0}, {"id": "1-0-10", "d": 1, "tf": 0, "q": "Phần mềm nào là hệ quản trị CSDL?", "o": ["Inkscape", "Canva", "MySQL", "Zalo"], "a": 2}, {"id": "1-0-11", "d": 1, "tf": 0, "q": "Hệ CSDL gồm:", "o": ["CSDL và máy in", "Hệ điều hành và mạng", "Chỉ các bảng dữ liệu", "CSDL, hệ quản trị CSDL và phần mềm ứng dụng"], "a": 3}, {"id": "1-0-12", "d": 1, "tf": 0, "q": "Ưu điểm của CSDL tập trung là:", "o": ["Một máy hỏng, hệ thống vẫn chạy", "Dễ quản lí và bảo mật", "Dữ liệu luôn gần mọi người dùng", "Không cần máy chủ"], "a": 1}, {"id": "1-0-13", "d": 1, "tf": 0, "q": "Trong CSDL quan hệ, mỗi hàng của bảng gọi là:", "o": ["Bản ghi", "Khoá ngoài", "Trường", "Thuộc tính"], "a": 0}, {"id": "1-0-14", "d": 1, "tf": 0, "q": "Phát biểu đúng về khoá chính:", "o": ["Xác định duy nhất mỗi bản ghi và không để trống", "Được phép trùng nhau", "Được phép để trống", "Luôn là cột đầu tiên"], "a": 0}, {"id": "1-0-15", "d": 1, "tf": 0, "q": "Cho HOC_SINH(MaHS, HoTen) và DIEM(MaDiem, MaHS, DiemSo). Khoá ngoài của bảng DIEM là:", "o": ["MaDiem", "DiemSo", "HoTen", "MaHS"], "a": 3}, {"id": "1-0-16", "d": 1, "tf": 0, "q": "Câu lệnh nào dùng để tạo bảng?", "o": ["INSERT INTO", "UPDATE", "SELECT", "CREATE TABLE"], "a": 3}, {"id": "1-0-17", "d": 1, "tf": 0, "q": "Để thêm một bản ghi mới, ta dùng:", "o": ["ALTER TABLE", "CREATE DATABASE", "INSERT INTO", "DROP TABLE"], "a": 2}, {"id": "1-0-18", "d": 1, "tf": 0, "q": "Mệnh đề dùng để lọc dữ liệu theo điều kiện là:", "o": ["FROM", "ORDER BY", "WHERE", "SET"], "a": 2}, {"id": "1-0-19", "d": 1, "tf": 0, "q": "Để sắp xếp điểm giảm dần, ta viết:", "o": ["WHERE Diem DESC", "ORDER BY Diem ASC", "SORT Diem DOWN", "ORDER BY Diem DESC"], "a": 3}, {"id": "1-1-0", "d": 1, "tf": 1, "q": "Một chuỗi cửa hàng tiện lợi dùng CSDL gồm SAN_PHAM(MaSP, TenSP, DonGia, NhanHieu) và CHI_TIET_HOA_DON(MaHD, MaSP, SoLuong, ThanhTien). Thu ngân chỉ được lập hoá đơn và xem danh mục.", "o": ["Dữ liệu sản phẩm và hoá đơn được tổ chức, liên quan với nhau tạo thành CSDL.", "Không cho thu ngân xoá lịch sử thanh toán nhằm bảo đảm tính không dư thừa.", "Dùng MaSP để liên kết thay vì chép lại TenSP, NhanHieu giúp giảm dư thừa dữ liệu.", "Đổi DonGia cho các lần bán sau nhưng giữ nguyên ThanhTien của hoá đơn cũ vẫn bảo đảm tính nhất quán của dữ liệu lịch sử."], "a": [true, false, true, true]}, {"id": "1-1-1", "d": 1, "tf": 1, "q": "Thư viện có bảng SACH(MaSach, TenSach, TacGia, SoLuongCon, GiaTien), MaSach là khoá chính.", "o": ["Để thêm đầu sách mới, thủ thư dùng lệnh UPDATE.", "SQL hỗ trợ tạo bảng SACH, thêm bản ghi và truy vấn dữ liệu.", "Để giảm số lượng riêng sách ‘S005’, chỉ cần: UPDATE SACH SET SoLuongCon = SoLuongCon - 1;", "Lệnh SELECT TenSach, GiaTien FROM SACH WHERE SoLuongCon > 0 ORDER BY GiaTien ASC; liệt kê sách còn, giá tăng dần."], "a": [false, true, false, true]}, {"id": "1-1-2", "d": 1, "tf": 1, "q": "Bạn An mua một máy tính mới để học tập.", "o": ["Dữ liệu trong RAM vẫn còn sau khi tắt máy.", "CPU là bộ xử lí trung tâm, tốc độ thường đo bằng GHz.", "Màn hình 1920x1080 là màn hình Full HD.", "Nếu cần in nhiều tài liệu nhanh, An nên quan tâm thông số ppm của máy in."], "a": [false, true, true, true]}, {"id": "1-1-3", "d": 1, "tf": 1, "q": "Bình nhận tin nhắn báo trúng thưởng kèm đường link yêu cầu đăng nhập.", "o": ["Đây có thể là hình thức lừa đảo Phishing.", "Nếu lỡ nhập mật khẩu, Bình cần đổi mật khẩu ngay.", "Bật xác thực hai yếu tố giúp tăng an toàn cho tài khoản.", "Bình nên đăng nhập trước rồi mới kiểm tra tên miền."], "a": [true, true, true, false]}, {"id": "2-0-0", "d": 2, "tf": 0, "q": "Cặp nào đều là hệ điều hành cho thiết bị di động?", "o": ["Windows Server, Linux", "Access, MySQL", "Canva, Zalo", "iOS, Android"], "a": 3}, {"id": "2-0-1", "d": 2, "tf": 0, "q": "Phần mềm chạy trên Internet có đặc điểm:", "o": ["Dùng qua trình duyệt, không cần cài đặt", "Phải cài từ đĩa", "Luôn công khai mã nguồn", "Chỉ chạy trên một máy"], "a": 0}, {"id": "2-0-2", "d": 2, "tf": 0, "q": "Chương trình khởi động máy thường chứa trong:", "o": ["USB", "RAM", "ROM", "CPU"], "a": 2}, {"id": "2-0-3", "d": 2, "tf": 0, "q": "Tần số quét của màn hình đo bằng:", "o": ["dpi", "ppm", "Hz", "inch"], "a": 2}, {"id": "2-0-4", "d": 2, "tf": 0, "q": "Đâu là dịch vụ lưu trữ đám mây?", "o": ["LibreOffice", "Inkscape", "Mainboard", "OneDrive"], "a": 3}, {"id": "2-0-5", "d": 2, "tf": 0, "q": "Muốn bạn góp ý nhưng không sửa trực tiếp bài, em cấp quyền:", "o": ["Editor", "Commenter", "Viewer", "Chủ sở hữu"], "a": 1}, {"id": "2-0-6", "d": 2, "tf": 0, "q": "Trong Gmail, để phân loại thư theo dự án, ta dùng:", "o": ["Chế độ ngoại tuyến", "Thư rác", "Thùng rác", "Nhãn (Labels)"], "a": 3}, {"id": "2-0-7", "d": 2, "tf": 0, "q": "Bạn thân nhắn qua Zalo mượn tiền gấp. Cách xử lí an toàn nhất:", "o": ["Chuyển tiền ngay", "Gọi điện thoại thường để xác minh", "Nhắn hỏi số tài khoản", "Gửi mã OTP cho bạn"], "a": 1}, {"id": "2-0-8", "d": 2, "tf": 0, "q": "Lợi ích của việc lưu trữ dữ liệu quản lí thư viện trên máy tính:", "o": ["Tăng số hồ sơ giấy", "Sách không bao giờ hỏng", "Không cần người quản lí", "Tra cứu nhanh sách còn hay hết"], "a": 3}, {"id": "2-0-9", "d": 2, "tf": 0, "q": "Thay phần mềm khai thác mà không phải tổ chức lại dữ liệu thể hiện tính:", "o": ["Toàn vẹn", "Độc lập dữ liệu", "Bảo mật", "Nhất quán"], "a": 1}, {"id": "2-0-10", "d": 2, "tf": 0, "q": "Hạn chế lưu lặp lại cùng một dữ liệu là tính:", "o": ["Độc lập", "Cấu trúc", "Không dư thừa", "An toàn"], "a": 2}, {"id": "2-0-11", "d": 2, "tf": 0, "q": "Chức năng của hệ quản trị CSDL là:", "o": ["Chỉnh sửa video", "Sản xuất phần cứng", "Lưu trữ, cập nhật, truy xuất và bảo vệ dữ liệu", "Thay thế hệ điều hành"], "a": 2}, {"id": "2-0-12", "d": 2, "tf": 0, "q": "Hệ thống ngân hàng nhiều chi nhánh, dữ liệu đặt ở nhiều máy nối mạng là:", "o": ["CSDL tập trung", "Tệp văn bản", "CSDL cá nhân", "CSDL phân tán"], "a": 3}, {"id": "2-0-13", "d": 2, "tf": 0, "q": "Mỗi cột của bảng thể hiện:", "o": ["Một đối tượng cụ thể", "Một đặc tính của đối tượng", "Một CSDL", "Một hệ quản trị"], "a": 1}, {"id": "2-0-14", "d": 2, "tf": 0, "q": "Trường nào phù hợp nhất làm khoá chính của bảng công dân?", "o": ["Họ tên", "Ngày sinh", "Số CCCD", "Địa chỉ"], "a": 2}, {"id": "2-0-15", "d": 2, "tf": 0, "q": "Liên kết hai bảng được thực hiện qua:", "o": ["Số hàng bằng nhau", "Màu của bảng", "Số cột bằng nhau", "Cặp khoá chính – khoá ngoài"], "a": 3}, {"id": "2-0-16", "d": 2, "tf": 0, "q": "Lệnh nào thuộc nhóm truy xuất dữ liệu?", "o": ["DROP TABLE", "DELETE", "INSERT", "SELECT"], "a": 3}, {"id": "2-0-17", "d": 2, "tf": 0, "q": "Lệnh xoá cấu trúc bảng cùng dữ liệu là:", "o": ["DROP TABLE", "DELETE FROM", "UPDATE", "SELECT"], "a": 0}, {"id": "2-0-18", "d": 2, "tf": 0, "q": "Điền vào chỗ trống: UPDATE THUOC ... DonGia = 5000 WHERE MaThuoc = ‘T01’;", "o": ["FROM", "INTO", "SET", "VALUES"], "a": 2}, {"id": "2-0-19", "d": 2, "tf": 0, "q": "Lệnh sửa cấu trúc bảng là:", "o": ["UPDATE", "ALTER TABLE", "INSERT INTO", "ORDER BY"], "a": 1}, {"id": "2-1-0", "d": 2, "tf": 1, "q": "Công ty quản lí NHAN_VIEN(MaNV, HoTen, PhongBan, ChucVu, LuongCoBan) và CHAM_CONG(MaChamCong, MaNV, Thang, SoNgayCong), SoNgayCong từ 0 đến 31.", "o": ["Dùng CSDL giúp tra cứu và lập báo cáo nhanh chóng.", "Từ chối lưu SoNgayCong = -2 nhằm bảo đảm tính toàn vẹn.", "Đổi phần mềm tính lương mà không sửa cấu trúc bảng thể hiện tính độc lập dữ liệu.", "Hai nguồn dữ liệu ghi một nhân viên thuộc hai phòng ban khác nhau trong cùng tháng vẫn nhất quán, miễn tên phòng ban hợp lệ."], "a": [true, true, true, false]}, {"id": "2-1-1", "d": 2, "tf": 1, "q": "Nhà thuốc có bảng THUOC(MaThuoc, TenThuoc, NhomThuoc, DonGia, TonKho).", "o": ["Lệnh DELETE FROM THUOC dùng để tạo bảng mới.", "Có thể dùng SQL để truy xuất và lọc danh sách thuốc theo điều kiện.", "Muốn đổi giá riêng nhóm ‘KhangSinh’, lệnh UPDATE cần WHERE NhomThuoc = ‘KhangSinh’.", "Lệnh SELECT TenThuoc, TonKho FROM THUOC WHERE TonKho <= 5 ORDER BY TonKho ASC; đưa thuốc tồn ít nhất lên đầu."], "a": [false, true, true, true]}, {"id": "2-1-2", "d": 2, "tf": 1, "q": "Nhóm của Lan làm bài chung trên Google Drive.", "o": ["Google Drive là dịch vụ lưu trữ đám mây.", "Người có quyền Viewer được sửa nội dung tệp.", "Người có quyền Commenter được thêm góp ý.", "Để bảo vệ bài, Lan nên cấp quyền Editor cho bất kì ai có đường link."], "a": [true, false, true, false]}, {"id": "2-1-3", "d": 2, "tf": 1, "q": "Một chuỗi siêu thị toàn quốc dùng CSDL phân tán.", "o": ["Một trạm hỏng thì chắc chắn cả hệ thống ngừng.", "Dữ liệu được lưu trên nhiều máy tính kết nối mạng.", "Hệ thống này dễ mở rộng khi thêm chi nhánh.", "Thiết kế và đồng bộ dữ liệu đơn giản hơn CSDL tập trung."], "a": [false, true, true, false]}, {"id": "3-0-0", "d": 3, "tf": 0, "q": "Tiện ích nào thường có trên hệ điều hành di động?", "o": ["Định vị GPS", "Khe đĩa mềm", "Chỉ nhập bằng bàn phím rời", "Không quản lí pin"], "a": 0}, {"id": "3-0-1", "d": 3, "tf": 0, "q": "Quyền nào người dùng phần mềm nguồn mở có?", "o": ["Chỉ được xem quảng cáo", "Không được cài lên nhiều máy", "Sửa đổi và phân phối lại mã nguồn theo giấy phép", "Bắt buộc trả phí hằng tháng"], "a": 2}, {"id": "3-0-2", "d": 3, "tf": 0, "q": "Thiết bị nào là thiết bị lưu trữ ngoài?", "o": ["CPU", "RAM", "Mainboard", "SSD"], "a": 3}, {"id": "3-0-3", "d": 3, "tf": 0, "q": "Độ phân giải máy in thường đo bằng:", "o": ["GHz", "dpi", "Hz", "ms"], "a": 1}, {"id": "3-0-4", "d": 3, "tf": 0, "q": "Quyền cho phép sửa và xoá nội dung tệp chia sẻ là:", "o": ["Viewer", "Commenter", "Editor", "Khách"], "a": 2}, {"id": "3-0-5", "d": 3, "tf": 0, "q": "Gắn dấu sao cho thư nhằm:", "o": ["Làm nổi bật thư cần chú ý", "Xoá thư", "Chặn người gửi", "Mã hoá thư"], "a": 0}, {"id": "3-0-6", "d": 3, "tf": 0, "q": "Lời mời “việc nhẹ lương cao, nạp tiền trước để nhận nhiệm vụ” là:", "o": ["Cơ hội nên thử", "Dịch vụ của ngân hàng", "Bộ lọc thư", "Dấu hiệu lừa đảo cộng tác viên online"], "a": 3}, {"id": "3-0-7", "d": 3, "tf": 0, "q": "Việc nào nên làm trước khi đăng nhập vào một trang web?", "o": ["Tắt xác thực hai yếu tố", "Kiểm tra kĩ tên miền (URL)", "Gửi mật khẩu cho bạn", "Bấm mọi quảng cáo"], "a": 1}, {"id": "3-0-8", "d": 3, "tf": 0, "q": "Đâu là thao tác khai thác thông tin?", "o": ["Thống kê số sách đã mượn theo tháng", "Sơn lại kệ sách", "Thay bóng đèn", "Đóng cửa thư viện"], "a": 0}, {"id": "3-0-9", "d": 3, "tf": 0, "q": "Tính cấu trúc của CSDL nghĩa là:", "o": ["Dữ liệu được lưu ngẫu nhiên", "Dữ liệu không thể thay đổi", "Dữ liệu được tổ chức theo cấu trúc xác định", "Dữ liệu chỉ gồm chữ"], "a": 2}, {"id": "3-0-10", "d": 3, "tf": 0, "q": "Ngăn người không có quyền truy cập thể hiện tính:", "o": ["Cấu trúc", "Độc lập", "Không dư thừa", "Bảo mật và an toàn"], "a": 3}, {"id": "3-0-11", "d": 3, "tf": 0, "q": "Dữ liệu vẫn đúng đắn, đồng bộ sau khi cập nhật là tính:", "o": ["Cấu trúc", "Nhất quán", "Độc lập", "Không dư thừa"], "a": 1}, {"id": "3-0-12", "d": 3, "tf": 0, "q": "Nhược điểm của CSDL tập trung là:", "o": ["Máy chủ gặp sự cố thì cả hệ thống ngừng", "Rất khó quản lí", "Luôn tốn nhiều trạm", "Không bảo mật được"], "a": 0}, {"id": "3-0-13", "d": 3, "tf": 0, "q": "Trong bảng SACH(MaSach, TenSach, TacGia), TacGia là:", "o": ["Một bản ghi", "Một bảng", "Một trường", "Một CSDL"], "a": 2}, {"id": "3-0-14", "d": 3, "tf": 0, "q": "Khoá ngoài là trường:", "o": ["Không liên quan bảng khác", "Ở bảng này nhưng là khoá chính của bảng khác", "Luôn để trống", "Chỉ chứa số thứ tự"], "a": 1}, {"id": "3-0-15", "d": 3, "tf": 0, "q": "Hai bản ghi trong cùng bảng có giá trị khoá chính:", "o": ["Phải trùng nhau", "Đều bỏ trống", "Trùng nếu cùng tên", "Phải khác nhau"], "a": 3}, {"id": "3-0-16", "d": 3, "tf": 0, "q": "SQL là:", "o": ["Ngôn ngữ truy vấn có cấu trúc", "Hệ điều hành", "Trình duyệt web", "Thiết bị lưu trữ"], "a": 0}, {"id": "3-0-17", "d": 3, "tf": 0, "q": "Lệnh tạo CSDL mới là:", "o": ["CREATE TABLE", "INSERT INTO", "CREATE DATABASE", "ALTER TABLE"], "a": 2}, {"id": "3-0-18", "d": 3, "tf": 0, "q": "Lệnh xoá riêng sách mã ‘S01’:", "o": ["DROP TABLE SACH;", "DELETE FROM SACH WHERE MaSach = ‘S01’;", "DELETE FROM SACH;", "SELECT * FROM SACH WHERE MaSach = ‘S01’;"], "a": 1}, {"id": "3-0-19", "d": 3, "tf": 0, "q": "SELECT HoTen FROM HOC_SINH WHERE Lop = ‘11A’; cho kết quả:", "o": ["Xoá học sinh lớp 11A", "Đổi lớp học sinh", "Tạo bảng lớp 11A", "Họ tên học sinh lớp 11A"], "a": 3}, {"id": "3-1-0", "d": 3, "tf": 1, "q": "Phòng khám dùng BENH_NHAN(MaBN, HoTen, NgaySinh, SoDienThoai, DiaChi) và LICH_KHAM(MaLich, MaBN, NgayKham, TenBacSi, ChanDoan, TienKham). Lễ tân không được xoá dữ liệu TienKham cũ.", "o": ["Hai bảng liên quan, được tổ chức lưu trữ trên máy tính tạo thành CSDL.", "Không cho lễ tân xoá TienKham giúp bảo đảm tính độc lập dữ liệu.", "Tách thông tin cá nhân vào BENH_NHAN, chỉ dùng MaBN trong LICH_KHAM giúp hạn chế dư thừa.", "Cập nhật số điện thoại mới ở BENH_NHAN, mọi lịch khám liên kết qua MaBN đều truy xuất được số mới; điều này thể hiện tính nhất quán."], "a": [true, false, true, true]}, {"id": "3-1-1", "d": 3, "tf": 1, "q": "Trung tâm ngoại ngữ có bảng HOC_VIEN(MaHV, HoTen, KhoaHoc, HocPhi, SoBuoiNghi).", "o": ["Có thể dùng SQL để tạo bảng, thêm, sửa và xoá dữ liệu học viên.", "Để xoá học viên đã nghỉ học, dùng lệnh SELECT.", "Lệnh SELECT HoTen, SoBuoiNghi FROM HOC_VIEN WHERE SoBuoiNghi >= 3 ORDER BY SoBuoiNghi DESC; đưa người nghỉ nhiều nhất lên đầu.", "Để tăng 10% học phí riêng khoá 'IELTS', chỉ cần: UPDATE HOC_VIEN SET HocPhi = HocPhi * 1.1;"], "a": [true, false, true, false]}, {"id": "3-1-2", "d": 3, "tf": 1, "q": "Một lớp học tìm hiểu về phần mềm.", "o": ["Phần mềm thương mại nguồn đóng luôn công khai mã nguồn.", "LibreOffice là phần mềm nguồn mở.", "Google Docs dùng được qua trình duyệt web.", "Muốn sửa mã nguồn để phù hợp nhu cầu của trường, nên chọn phần mềm nguồn mở."], "a": [false, true, true, true]}, {"id": "3-1-3", "d": 3, "tf": 1, "q": "Trường học lưu trữ hồ sơ và điểm học sinh trên máy tính.", "o": ["Trường học cần lưu trữ dữ liệu về đối tượng quản lí.", "Thông tin khai thác kịp thời giúp nhà trường ra quyết định đúng đắn hơn.", "Lọc, sắp xếp, thống kê là các thao tác khai thác thông tin.", "Lưu trữ trên máy tính làm việc tính điểm trung bình tự động trở nên không thể."], "a": [true, true, true, false]}, {"id": "4-0-0", "d": 4, "tf": 0, "q": "Thao tác vuốt, chạm trên điện thoại được hỗ trợ bởi:", "o": ["Giao diện dòng lệnh", "Ổ đĩa cứng", "Giao diện đồ hoạ cảm ứng", "Cổng VGA"], "a": 2}, {"id": "4-0-1", "d": 4, "tf": 0, "q": "Hệ điều hành nào là phần mềm nguồn mở?", "o": ["Linux", "Windows", "iOS", "macOS"], "a": 0}, {"id": "4-0-2", "d": 4, "tf": 0, "q": "Số nhân, số luồng là thông số của:", "o": ["Màn hình", "CPU", "Máy in", "Máy quét"], "a": 1}, {"id": "4-0-3", "d": 4, "tf": 0, "q": "Đơn vị ppm cho biết:", "o": ["Số trang in được mỗi phút", "Độ phân giải màn hình", "Dung lượng RAM", "Tốc độ CPU"], "a": 0}, {"id": "4-0-4", "d": 4, "tf": 0, "q": "Lợi ích của lưu trữ đám mây:", "o": ["Không bao giờ cần mạng", "Tăng tốc độ CPU", "Thay thế RAM", "Truy cập và chia sẻ tệp qua Internet"], "a": 3}, {"id": "4-0-5", "d": 4, "tf": 0, "q": "Ba mức quyền chia sẻ cơ bản là:", "o": ["Đọc, in, quét", "Gửi, nhận, xoá", "Viewer, Commenter, Editor", "Nhãn, sao, bộ lọc"], "a": 2}, {"id": "4-0-6", "d": 4, "tf": 0, "q": "Chức năng nào tự động chuyển tiếp thư đến theo điều kiện?", "o": ["Dấu sao", "Bộ lọc", "Tệp đính kèm", "Chữ kí"], "a": 1}, {"id": "4-0-7", "d": 4, "tf": 0, "q": "Hành vi ứng xử văn minh trên mạng là:", "o": ["Đăng ảnh bạn khi chưa được đồng ý", "Chia sẻ tin chưa kiểm chứng", "Dùng lời lẽ xúc phạm", "Tôn trọng quyền riêng tư của người khác"], "a": 3}, {"id": "4-0-8", "d": 4, "tf": 0, "q": "Bệnh viện cần lưu trữ dữ liệu để:", "o": ["Theo dõi và quản lí hồ sơ bệnh nhân", "Giảm số giường bệnh", "Thay thế bác sĩ", "Tắt mạng nội bộ"], "a": 0}, {"id": "4-0-9", "d": 4, "tf": 0, "q": "Yêu cầu ngày sinh phải nhỏ hơn ngày hiện tại là:", "o": ["Tính độc lập", "Tính bảo mật", "Ràng buộc toàn vẹn", "Tính không dư thừa"], "a": 2}, {"id": "4-0-10", "d": 4, "tf": 0, "q": "Lưu địa chỉ khách hàng lặp lại ở mọi hoá đơn gây:", "o": ["Độc lập dữ liệu", "Dư thừa dữ liệu", "An toàn hơn", "Toàn vẹn hơn"], "a": 1}, {"id": "4-0-11", "d": 4, "tf": 0, "q": "Đâu **không** phải hệ quản trị CSDL?", "o": ["GIMP", "PostgreSQL", "SQL Server", "Access"], "a": 0}, {"id": "4-0-12", "d": 4, "tf": 0, "q": "Ưu điểm của CSDL phân tán:", "o": ["Thiết kế rất đơn giản", "Chi phí thấp nhất", "Dữ liệu chỉ ở một máy", "Độ tin cậy cao, dễ mở rộng"], "a": 3}, {"id": "4-0-13", "d": 4, "tf": 0, "q": "Một bảng trong CSDL quan hệ còn được gọi là:", "o": ["Bộ", "Thuộc tính", "Quan hệ", "Khoá"], "a": 2}, {"id": "4-0-14", "d": 4, "tf": 0, "q": "Mục đích chính của liên kết bảng:", "o": ["Tô màu dữ liệu", "Tăng dữ liệu lặp", "Xoá khoá chính", "Tổng hợp thông tin từ nhiều bảng, tránh dư thừa"], "a": 3}, {"id": "4-0-15", "d": 4, "tf": 0, "q": "Khoá chính có thể gồm:", "o": ["Chỉ một trường kiểu số", "Một hoặc nhiều trường", "Toàn bộ các bảng", "Không trường nào"], "a": 1}, {"id": "4-0-16", "d": 4, "tf": 0, "q": "INSERT, UPDATE, DELETE thuộc nhóm:", "o": ["Cập nhật dữ liệu (DML)", "Tạo lập (DDL)", "Truy xuất (DQL)", "Bảo mật mạng"], "a": 0}, {"id": "4-0-17", "d": 4, "tf": 0, "q": "Từ khoá khai báo khoá ngoài là:", "o": ["PRIMARY KEY", "ORDER BY", "FOREIGN KEY", "VALUES"], "a": 2}, {"id": "4-0-18", "d": 4, "tf": 0, "q": "Muốn xem tất cả các cột của bảng SACH, ta viết:", "o": ["SELECT SACH;", "SELECT * FROM SACH;", "SHOW ALL SACH;", "FROM SACH SELECT;"], "a": 1}, {"id": "4-0-19", "d": 4, "tf": 0, "q": "Nếu lệnh DELETE FROM HOC_SINH không có WHERE thì:", "o": ["Xoá một bản ghi đầu", "Xoá cấu trúc bảng", "Không xoá gì", "Xoá toàn bộ bản ghi"], "a": 3}, {"id": "4-1-0", "d": 4, "tf": 1, "q": "Trường THPT dùng HOC_SINH(MaHS, HoTen, Lop, DiaChi) và DIEM_THI(MaHS, MonHoc, DiemSo, HocKi), DiemSo từ 0 đến 10.", "o": ["Lưu dữ liệu có tổ chức giúp tra cứu, tổng hợp kết quả dễ dàng.", "Từ chối lưu DiemSo = 11.5 nhằm bảo đảm tính không dư thừa.", "Đổi phần mềm thống kê mà không sửa cấu trúc bảng thể hiện tính độc lập dữ liệu.", "Một học sinh có hai điểm khác nhau cho cùng một cột điểm Toán học kì 1 vẫn nhất quán, miễn điểm từ 0 đến 10."], "a": [true, false, true, false]}, {"id": "4-1-1", "d": 4, "tf": 1, "q": "Cho bảng HOC_SINH(MaHS, HoTen, Lop, DiemTB).", "o": ["Lệnh DELETE FROM HOC_SINH; xoá mọi bản ghi nhưng vẫn giữ cấu trúc bảng.", "MaHS phù hợp làm khoá chính.", "Lệnh SELECT HoTen FROM HOC_SINH ORDER BY DiemTB ASC; đưa học sinh điểm cao nhất lên đầu.", "Lệnh UPDATE HOC_SINH SET Lop = ‘11B’ WHERE MaHS = ‘HS01’; chỉ đổi lớp của học sinh HS01."], "a": [true, true, false, true]}, {"id": "4-1-2", "d": 4, "tf": 1, "q": "Một công ty chọn giải pháp quản lí dữ liệu.", "o": ["Hệ CSDL chỉ gồm CSDL và phần cứng.", "MySQL là một hệ quản trị CSDL.", "Hệ quản trị CSDL cung cấp phương thức cập nhật và truy xuất dữ liệu.", "CSDL tập trung vẫn hoạt động bình thường khi máy chủ duy nhất bị hỏng."], "a": [false, true, true, false]}, {"id": "4-1-3", "d": 4, "tf": 1, "q": "Mai nhận cuộc gọi tự xưng nhân viên ngân hàng yêu cầu đọc mã OTP.", "o": ["Mai nên dừng thao tác và giữ bình tĩnh.", "Mai có thể đọc OTP nếu người gọi nói đúng họ tên mình.", "Mai nên gọi hotline chính thức của ngân hàng để kiểm chứng.", "Mai nên cảnh báo người thân và trình báo khi phát hiện lừa đảo."], "a": [true, false, true, true]}, {"id": "5-0-0", "d": 5, "tf": 0, "q": "Đâu là công nghệ kết nối không dây trên điện thoại?", "o": ["HDMI", "Bluetooth", "VGA", "Cáp đồng trục"], "a": 1}, {"id": "5-0-1", "d": 5, "tf": 0, "q": "Đặc điểm của phần mềm thương mại nguồn đóng:", "o": ["Công khai mã nguồn", "Ai cũng được sửa mã", "Luôn miễn phí", "Trả phí bản quyền, không công khai mã nguồn"], "a": 3}, {"id": "5-0-2", "d": 5, "tf": 0, "q": "Bảng mạch kết nối các bộ phận trong thân máy là:", "o": ["Mainboard", "RAM", "SSD", "ROM"], "a": 0}, {"id": "5-0-3", "d": 5, "tf": 0, "q": "Độ phân giải của camera thường tính bằng:", "o": ["GHz", "ppm", "Megapixel", "ms"], "a": 2}, {"id": "5-0-4", "d": 5, "tf": 0, "q": "Phần mềm nào chạy trực tiếp trên trình duyệt?", "o": ["ROM", "Mainboard", "Canva", "CPU"], "a": 2}, {"id": "5-0-5", "d": 5, "tf": 0, "q": "Người có quyền Editor **có thể**:", "o": ["Sửa nội dung và chia sẻ tiếp", "Chỉ xem", "Chỉ bình luận", "Chỉ tải xuống"], "a": 0}, {"id": "5-0-6", "d": 5, "tf": 0, "q": "Đánh dấu Important trong Gmail để:", "o": ["Xoá vĩnh viễn thư", "Đổi mật khẩu", "Tắt thông báo mạng", "Làm nổi bật thư quan trọng"], "a": 3}, {"id": "5-0-7", "d": 5, "tf": 0, "q": "Biện pháp tăng bảo mật tài khoản:", "o": ["Dùng một mật khẩu cho mọi nơi", "Bật xác thực hai yếu tố", "Công khai mật khẩu", "Bấm link lạ để kiểm tra"], "a": 1}, {"id": "5-0-8", "d": 5, "tf": 0, "q": "Khai thác thông tin giúp người quản lí:", "o": ["Không cần dữ liệu", "Tăng hồ sơ giấy", "Bỏ qua thực tế", "Ra quyết định chính xác, kịp thời"], "a": 3}, {"id": "5-0-9", "d": 5, "tf": 0, "q": "Dữ liệu trong CSDL thường được tổ chức thành:", "o": ["Các bảng gồm hàng và cột", "Các bản nhạc", "Một đoạn văn duy nhất", "Các tệp ngẫu nhiên"], "a": 0}, {"id": "5-0-10", "d": 5, "tf": 0, "q": "Sao lưu để tránh mất dữ liệu liên quan đến:", "o": ["Tính độc lập", "Tính cấu trúc", "Tính an toàn", "Tính không dư thừa"], "a": 2}, {"id": "5-0-11", "d": 5, "tf": 0, "q": "Phần mềm quản lí thư viện dùng để thủ thư thao tác là:", "o": ["Hệ quản trị CSDL", "Phần mềm ứng dụng CSDL", "Bản thân CSDL", "Hệ điều hành di động"], "a": 1}, {"id": "5-0-12", "d": 5, "tf": 0, "q": "Nhược điểm của CSDL phân tán:", "o": ["Không mở rộng được", "Thiết kế phức tạp, chi phí cao", "Một trạm hỏng là dừng tất cả", "Luôn truy cập chậm tại chỗ"], "a": 1}, {"id": "5-0-13", "d": 5, "tf": 0, "q": "Một bản ghi chứa:", "o": ["Tên mọi CSDL", "Một cột dữ liệu", "Cấu trúc hệ điều hành", "Thông tin về một đối tượng cụ thể"], "a": 3}, {"id": "5-0-14", "d": 5, "tf": 0, "q": "Giá trị khoá chính **không** được:", "o": ["Để trống (NULL)", "Là chữ", "Là số", "Dùng để liên kết"], "a": 0}, {"id": "5-0-15", "d": 5, "tf": 0, "q": "Cho LOP(MaLop, TenLop) và HS(MaHS, HoTen, MaLop). Hai bảng liên kết qua:", "o": ["HoTen", "TenLop", "MaLop", "MaHS"], "a": 2}, {"id": "5-0-16", "d": 5, "tf": 0, "q": "Lệnh dùng để sửa giá trị đã có:", "o": ["UPDATE", "CREATE", "SELECT", "INSERT"], "a": 0}, {"id": "5-0-17", "d": 5, "tf": 0, "q": "Trong CREATE TABLE cần khai báo:", "o": ["Màu màn hình", "Tốc độ CPU", "Mật khẩu email", "Tên trường và kiểu dữ liệu"], "a": 3}, {"id": "5-0-18", "d": 5, "tf": 0, "q": "Để sắp xếp tăng dần theo Gia:", "o": ["WHERE Gia ASC", "ORDER BY Gia DESC", "ORDER BY Gia ASC", "SET Gia ASC"], "a": 2}, {"id": "5-0-19", "d": 5, "tf": 0, "q": "Điều kiện lọc sách giá từ 50000 trở lên:", "o": ["WHERE Gia < 50000", "WHERE Gia >= 50000", "ORDER BY 50000", "SET Gia = 50000"], "a": 1}, {"id": "5-1-0", "d": 5, "tf": 1, "q": "Cho KHACH_HANG(MaKH, HoTen, SDT) và DON_HANG(MaDon, MaKH, NgayLap, TongTien).", "o": ["MaKH trong DON_HANG là khoá ngoài.", "Giá trị MaKH trong DON_HANG không được lặp lại.", "Liên kết qua MaKH giúp biết họ tên khách của mỗi đơn hàng.", "MaKH trong KHACH_HANG được phép bỏ trống."], "a": [true, false, true, false]}, {"id": "5-1-1", "d": 5, "tf": 1, "q": "Cho bảng SAN_PHAM(MaSP, TenSP, DonGia, SoLuong).", "o": ["Lệnh DROP TABLE SAN_PHAM; chỉ xoá các sản phẩm đã hết hàng.", "Lệnh INSERT INTO SAN_PHAM VALUES (‘SP01’, ‘Bút’, 5000, 100); thêm một bản ghi.", "Lệnh SELECT TenSP FROM SAN_PHAM WHERE DonGia > 10000; liệt kê tên sản phẩm giá trên 10000.", "Lệnh DELETE FROM SAN_PHAM WHERE SoLuong = 0; xoá các sản phẩm đã hết hàng."], "a": [false, true, true, true]}, {"id": "5-1-2", "d": 5, "tf": 1, "q": "Phòng máy của trường được trang bị thêm thiết bị.", "o": ["Cổng HDMI truyền được cả hình ảnh và âm thanh.", "Megapixel là đơn vị đo tốc độ in.", "SSD là thiết bị lưu trữ dữ liệu.", "Muốn bản in sắc nét, nên quan tâm đến thông số dpi."], "a": [true, false, true, true]}, {"id": "5-1-3", "d": 5, "tf": 1, "q": "Nam dùng điện thoại Android và Gmail để học tập.", "o": ["Android là hệ điều hành cho thiết bị di động.", "Bộ lọc Gmail có thể tự động gắn nhãn cho thư đến.", "Hệ điều hành di động không có chức năng quản lí năng lượng.", "Gắn dấu sao cho thư sẽ xoá thư đó."], "a": [true, true, false, false]}];
+const $=document.getElementById('app'),L='ABCD';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<u>$1</u>');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('qz_'+k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem('qz_'+k,JSON.stringify(v))}catch(e){}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let sound=load('sound',true),mode=load('mode','learn'),S=null,timer,ac;
+function beep(ok){if(!sound)return;try{ac=ac||new AudioContext();(ok?[660,990]:[220,160]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.11;o.type=ok?'triangle':'square';o.frequency.value=f;g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.16)})}catch(e){}}
+function confetti(){for(let i=0;i<60;i++){const c=document.createElement('div');c.className='cf '+'ypgb'[i%4];c.style.left=Math.random()*100+'vw';c.style.animationDelay=Math.random()+'s';document.body.append(c);setTimeout(()=>c.remove(),3600)}}
+const wrong=()=>load('wrong',[]);
+function home(){clearInterval(timer);S=null;const w=wrong().length,best=load('best',{});
+const card=(k,n,c,sub)=>`<button class="${c}" data-set="${k}" ${k=='wrong'&&!w?'disabled':''}><div style="font-size:1.2rem;font-weight:900">${n}</div><small>${sub}</small><br><small>${best[k]!=null?'Cao nhất: '+best[k]+'/10':'Chưa làm'}</small></button>`;
+$.innerHTML=`<h1>Quiz Tin học 11</h1><p>Ôn tập cuối học kì I. Làm hết trắc nghiệm rồi đến đúng sai.</p>
+<h2>Chọn cách chơi</h2><div class="row"><button data-m="learn" class="${mode=='learn'?'on g':''}">Luyện tập: chấm ngay</button><button data-m="exam" class="${mode=='exam'?'on p':''}">Thi thử: tính giờ</button><button id="snd">${sound?'🔊 Âm thanh bật':'🔇 Âm thanh tắt'}</button></div>
+<h2>Chọn bộ đề</h2><div class="grid">${card('mix','🎲 Đề ngẫu nhiên','y','20 trắc nghiệm, 4 đúng sai')}${[1,2,3,4,5].map(i=>card(i,'Đề số '+i,['p','g','b','y','p'][i-1],'20 trắc nghiệm, 4 đúng sai')).join('')}${card('all','🏆 Toàn bộ','g','100 trắc nghiệm, 20 đúng sai')}${card('wrong','🔁 Ôn câu sai','r',w+' câu đang chờ')}</div>`;
+$.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;save('mode',mode);home()});
+$.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>start(b.dataset.set));
+snd.onclick=()=>{sound=!sound;save('sound',sound);home()}}
+function start(set){let pool=D;
+if(set=='wrong'){const w=wrong();pool=D.filter(q=>w.includes(q.id))}else if(+set)pool=D.filter(q=>q.d==+set);
+let mc=shuf(pool.filter(q=>!q.tf)),tf=shuf(pool.filter(q=>q.tf));
+if(set=='mix'){mc=mc.slice(0,20);tf=tf.slice(0,4)}
+mc=mc.map(q=>({...q,order:shuf([0,1,2,3])}));
+S={set,mc,tf,part:mc.length?0:1,i:0,ans:{},done:{},cut:{},combo:0,xp:0,life:2,exam:mode=='exam',left:Math.max(300,Math.round(mc.length*90+tf.length*225))};
+clearInterval(timer);if(S.exam)timer=setInterval(()=>{S.left--;const e=document.getElementById('tm');if(e)e.textContent=clock();if(S.left<=0)finish()},1000);
+play()}
+const clock=()=>Math.floor(S.left/60)+':'+String(S.left%60).padStart(2,'0');
+const list=()=>S.part?S.tf:S.mc,cur=()=>list()[S.i];
+const answered=q=>q.tf?(S.ans[q.id]||[]).filter(x=>x!=null).length==4:S.ans[q.id]!=null;
+const points=q=>q.tf?[0,.1,.25,.5,1][q.a.filter((v,i)=>(S.ans[q.id]||[])[i]===v).length]:(S.ans[q.id]===q.a?.3:0);
+const full=q=>points(q)==(q.tf?1:.3);
+function play(){const q=cur(),shown=S.done[q.id],all=S.mc.length+S.tf.length,n=[...S.mc,...S.tf].filter(x=>S.exam?answered(x):S.done[x.id]).length;
+let h=`<div class="row" style="margin-bottom:18px"><button id="quit" aria-label="Thoát">✕</button><div class="bar"><b style="width:${n/all*100}%"></b></div>${S.exam?`<span class="chip">⏱ <span id="tm">${clock()}</span></span>`:`<span class="chip">⭐ ${S.xp}</span><span class="chip" style="background:var(--p)">🔥 ${S.combo}</span>`}</div>
+<h2>${S.part?'Phần II: Đúng hay sai':'Phần I: Trắc nghiệm'}</h2>`;
+if(!q.tf){h+=`<div class="box q">${esc(q.q)}</div><div class="mc">${q.order.map((o,k)=>{let c=['y','p','g','b'][k];if(shown)c+=o==q.a?' ok':o===S.ans[q.id]?' no':' dim';else if(S.ans[q.id]===o)c+=' on';if((S.cut[q.id]||[]).includes(o))c+=' gone';return`<button class="opt ${c}" data-o="${o}" ${shown||(S.cut[q.id]||[]).includes(o)?'disabled':''}><i>${L[k]}</i><span>${esc(q.o[o])}</span></button>`}).join('')}</div>`}
+else{const a=S.ans[q.id]||[];h+=`<div class="box q tfq">${esc(q.q)}</div>${q.o.map((s,k)=>`<div class="st ${shown?(a[k]===q.a[k]?'ok':'no'):''}"><div><b>${'abcd'[k]})</b> ${esc(s)}${shown?`<br><b>Đáp án: ${q.a[k]?'Đúng':'Sai'}</b>`:''}</div><div class="sw">${[1,0].map(v=>`<button class="${v?'t':'f'} ${a[k]===!!v?'on':''}" data-k="${k}" data-v="${v}" ${shown?'disabled':''} aria-pressed="${a[k]===!!v}">${v?'✔ Đúng':'✘ Sai'}</button>`).join('')}</div></div>`).join('')}`}
+if(shown)h+=`<div class="box fb ${full(q)?'ok':'no'}" style="margin-top:18px" role="status">${full(q)?['Chuẩn luôn!','Xuất sắc!','Quá đỉnh!'][S.combo%3]:q.tf?'Bạn được '+points(q)+'/1 điểm ở câu này.':'Chưa đúng. Đáp án: '+esc(q.o[q.a])}</div>`;
+const last=S.i==list().length-1;
+h+=`<div class="row" style="margin-top:18px">${S.exam&&S.i?'<button id="prev">Quay lại</button>':''}${!S.exam&&!shown&&!q.tf&&S.life&&!S.cut[q.id]?`<button id="half" class="b">50:50 (còn ${S.life})</button>`:''}${!shown&&!answered(q)&&!last?'<button id="skip">Để sau</button>':''}<span class="sp"></span><button id="next" class="y" ${answered(q)?'':'disabled style="opacity:.4"'}>${!S.exam&&!shown?'Kiểm tra':!last?'Tiếp tục':S.part||!S.tf.length?'Nộp bài':'Sang phần đúng sai'}</button></div>`;
+$.innerHTML=h;
+const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
+on('quit',e=>{const b=e.currentTarget;if(b.dataset.s)home();else{b.dataset.s=1;b.textContent='Bấm lần nữa để thoát';b.className='r'}});
+on('prev',()=>{S.i--;play()});
+on('skip',()=>{const a=list();a.push(a.splice(S.i,1)[0]);play()});
+on('half',()=>{S.life--;S.cut[q.id]=shuf([0,1,2,3].filter(o=>o!=q.a)).slice(0,2);if(S.cut[q.id].includes(S.ans[q.id]))delete S.ans[q.id];play()});
+on('next',next);
+$.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{S.ans[q.id]=+b.dataset.o;play()});
+$.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{(S.ans[q.id]=S.ans[q.id]||[])[+b.dataset.k]=b.dataset.v=='1';play()})}
+function next(){const q=cur();if(!answered(q))return;
+if(!S.exam&&!S.done[q.id]){S.done[q.id]=1;const ok=full(q);S.combo=ok?S.combo+1:0;S.xp+=Math.round(points(q)*(q.tf?100:100/.3*.1))+(ok&&S.combo>2?5:0);beep(ok);return play()}
+if(S.i<list().length-1){S.i++;play()}else if(!S.part&&S.tf.length)between();else finish();scrollTo(0,0)}
+function between(){$.innerHTML=`<div class="box p" style="color:#000;text-align:center;margin-top:40px"><div class="big">🎉</div><h2>Xong phần trắc nghiệm!</h2><p>Tiếp theo là ${S.tf.length} câu đúng sai. Mỗi câu 4 ý, đúng 1, 2, 3, 4 ý được 0,1; 0,25; 0,5; 1 điểm.</p><br><button id="go" class="y">Bắt đầu phần II</button></div>`;go.onclick=()=>{S.part=1;S.i=0;play()}}
+function finish(){clearInterval(timer);const qs=[...S.mc,...S.tf],max=S.mc.length*.3+S.tf.length,got=qs.reduce((s,q)=>s+points(q),0),score=Math.round(got/max*100)/10;
+const w=new Set(wrong());qs.forEach(q=>full(q)?w.delete(q.id):w.add(q.id));save('wrong',[...w]);
+const best=load('best',{});if(S.set!='wrong'){best[S.set]=Math.max(score,best[S.set]||0);save('best',best)}
+const part=a=>a.filter(full).length+'/'+a.length;
+const review=only=>qs.filter(q=>!only||!full(q)).map(q=>{const a=S.ans[q.id];return`<div class="box"><b>${esc(q.q)}</b>${q.tf?q.o.map((s,k)=>{const u=(a||[])[k];return`<p class="${u===q.a[k]?'ok':'no'}" style="color:#000;padding:6px 10px;margin-top:8px;border:2px solid #000;border-radius:8px">${'abcd'[k]}) ${esc(s)}<br><small>Đáp án: ${q.a[k]?'Đúng':'Sai'}. Bạn chọn: ${u==null?'chưa chọn':u?'Đúng':'Sai'}</small></p>`}).join(''):`<p class="${full(q)?'ok':'no'}" style="color:#000;padding:6px 10px;margin-top:8px;border:2px solid #000;border-radius:8px">Bạn chọn: ${a==null?'chưa chọn':esc(q.o[a])}</p>${full(q)?'':`<p><b>Đáp án: ${esc(q.o[q.a])}</b></p>`}`}</div>`}).join('')||'<div class="box g" style="color:#000">Không sai câu nào. Tuyệt vời!</div>';
+$.innerHTML=`<div class="box y" style="color:#000;text-align:center"><div class="big">${score}<small style="font-size:1.5rem">/10</small></div><h2>${score>=8?'🏆 Xuất sắc!':score>=6.5?'💪 Khá tốt!':score>=5?'🙂 Đạt rồi, cố thêm nhé!':'📚 Ôn lại rồi phục thù nào!'}</h2><p>Trắc nghiệm đúng ${part(S.mc)}<br>Đúng sai trọn vẹn ${part(S.tf)}${S.exam?'':'<br>Điểm thưởng: '+S.xp}</p></div>
+<div class="row"><button id="again" class="g">Làm lại (xáo trộn mới)</button><button id="hm">Trang chủ</button><button id="fil" class="p">Chỉ xem câu sai</button></div><h2>Xem lại bài</h2><div id="rv">${review(false)}</div>`;
+let only=false;again.onclick=()=>{mode=S.exam?'exam':'learn';start(S.set=='wrong'&&!wrong().length?'mix':S.set)};hm.onclick=home;fil.onclick=()=>{only=!only;fil.textContent=only?'Xem tất cả':'Chỉ xem câu sai';rv.innerHTML=review(only)};
+if(score>=8)confetti();scrollTo(0,0)}
+addEventListener('keydown',e=>{if(!S||e.target.tagName=='BUTTON'&&e.key=='Enter')return;const b=$.querySelectorAll('[data-o]')[+e.key-1];if(b)b.click();if(e.key=='Enter')document.getElementById('next')?.click()});
+home();
+</script></body></html>
